@@ -54,6 +54,84 @@ python run.py --config config/vggt_vpt.yaml --input input/sample_data --save-vis
 ```
 <small>Note: VPT is slightlyl more stable to random state and more reproduciable than LoRA.</small>
 
+## Paper Reproduction
+
+The repository now includes a raw-data preparation pipeline and batch evaluation entrypoint for the VGGT experiments on `7-Scenes`, `iBims`, and `ScanNet`.
+
+### Prepare reproduction inputs
+
+Generated inputs are written as author-style `.pt` files under `input/repro/`, with sidecar `manifest.jsonl` and `summary.json` files per condition folder.
+
+```bash
+# 7-Scenes: paper protocol, 300 -> 100 frames, official SfM filtering
+python prepare_data.py \
+  --dataset 7scenes \
+  --condition-modes sfm random100 limited_range_3m \
+  --output-root input/repro \
+  --resume
+
+# iBims: 100 single-image samples
+python prepare_data.py \
+  --dataset ibims \
+  --condition-modes sift random100 limited_range_5m \
+  --output-root input/repro \
+  --resume
+
+# ScanNet test scenes: paper protocol, 300 -> 100 frames
+python prepare_data.py \
+  --dataset scannet \
+  --condition-modes sift random100 limited_range_3m \
+  --output-root input/repro \
+  --resume
+```
+
+You can override dataset roots if needed:
+
+```bash
+python prepare_data.py \
+  --dataset 7scenes \
+  --seven-scenes-root /path/to/7scenes \
+  --output-root input/repro
+```
+
+### Run batch evaluation
+
+Batch evaluation reuses `CAPAProtocol` directly and writes predictions plus paper-style summaries to `output/repro/<config-stem>/<timestamp>/`.
+
+```bash
+# VGGT + VPT
+python evaluate.py \
+  --config config/vggt_vpt.yaml \
+  --input-root input/repro \
+  --datasets 7scenes ibims scannet \
+  --save-vis
+
+# VGGT + LoRA
+python evaluate.py \
+  --config config/vggt_lora.yaml \
+  --input-root input/repro \
+  --datasets 7scenes ibims scannet \
+  --save-vis
+```
+
+Useful filters:
+
+```bash
+# Evaluate only SfM sequences
+python evaluate.py \
+  --config config/vggt_vpt.yaml \
+  --input-root input/repro \
+  --datasets 7scenes \
+  --condition-filters sfm
+
+# Smoke test on a small subset
+python evaluate.py \
+  --config config/vggt_vpt.yaml \
+  --input-root input/repro \
+  --datasets ibims \
+  --limit-items 1
+```
+
 
 ## License
 

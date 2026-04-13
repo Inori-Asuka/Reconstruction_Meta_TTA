@@ -31,7 +31,7 @@ setup_env() {
     fi
 
     echo "[$name] Creating environment..."
-    virtualenv "$env_dir" --python=python3
+    python3 -m venv "$env_dir"
     source "$env_dir/bin/activate"
 
 
@@ -49,7 +49,7 @@ setup_env() {
             ;;
     esac
 
-    # CAPA-level dependencies (peft, matplotlib, etc.)
+    # CAPA-level dependencies (peft, matplotlib, opencv, scipy, tqdm, etc.)
     pip install -e "$PROJ_ROOT"
 
     echo "[$name] Environment ready: $env_dir"

@@ -14,6 +14,9 @@ dependencies = [
     "numpy",
     "pillow",
     "colorlog",
+    "opencv-python-headless",
+    "scipy",
+    "tqdm",
 ]
 
 [project.optional-dependencies]
